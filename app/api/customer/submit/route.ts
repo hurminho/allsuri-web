@@ -7,7 +7,7 @@ import { WEB_ORDERS_TO_APP } from '@/lib/web-order-rules'
 // 고객 견적 폼 제출:
 // 1. orders 테이블에 저장 (B2C 고객 레코드)
 //    저장 직후 운영자 개인 텔레그램으로 요청 내용 전체를 보냄 — lib/telegram.ts
-// ※ 아래 2·3 은 WEB_ORDERS_TO_APP(lib/web-order-rules.ts)가 true 일 때만 합니다. 지금은 꺼 둔 상태(텔레그램으로만 받음).
+// ※ 아래 2·3 은 WEB_ORDERS_TO_APP(lib/web-order-rules.ts)가 true 일 때만 합니다.
 // 2. marketplace_listings 테이블에도 저장 (B2B와 동일한 앱 오더 목록)
 // 3. 알림: 승인된 사업자에게 notifications INSERT.
 //    푸시(FCM)는 notifications INSERT 웹훅(send-push-webhook)이 한 건씩 보냅니다.

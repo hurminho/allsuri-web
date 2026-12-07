@@ -61,7 +61,7 @@ const PROPERTY_LABEL: Record<string, string> = {
 }
 
 /**
- * 새 웹 견적 요청 알림. 앱 오더 등록을 멈춘 동안(WEB_ORDERS_TO_APP=false)은 이 메시지가 유일한 전달 경로라
+ * 새 웹 견적 요청 알림. 앱 오더 등록을 멈추면(WEB_ORDERS_TO_APP=false) 이 메시지가 유일한 전달 경로라
  * 고객이 쓴 내용을 빠짐없이 담습니다. 텔레그램 한 메시지 한도(4096자) 안에 들도록 길이를 자릅니다.
  */
 export function telegramNewWebOrder(opts: {

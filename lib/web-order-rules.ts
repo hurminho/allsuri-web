@@ -23,7 +23,7 @@ export const COMPLETION_NOT_READY_MESSAGE =
 
 /**
  * 웹 견적 요청을 앱 오더 목록(marketplace_listings)에 올리고 승인된 사업자에게 알릴지.
- * false(지금): 앱에는 올리지 않고 운영자 텔레그램으로만 받습니다. 주문은 orders 에 그대로 저장됩니다.
- * 다시 앱으로 보내려면 true 로 바꾸고 배포하세요.
+ * true(지금): 앱 오더 목록에 올리고 승인된 사업자에게 알림·푸시를 보냅니다. 운영자 텔레그램 알림도 함께 갑니다.
+ * false: 앱에는 올리지 않고 운영자 텔레그램으로만 받습니다(주문은 orders 에 그대로 저장).
  */
-export const WEB_ORDERS_TO_APP = false
+export const WEB_ORDERS_TO_APP = true
