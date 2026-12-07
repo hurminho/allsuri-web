@@ -1,12 +1,11 @@
 // OpenAI 출력 → 검증된 구조화 데이터.
 //
-// AI 가 할 수 있는 일은 공정 분류 / 증상 요약 / 추가 질문 생성 / 사진·문장 기반 정보 추출뿐입니다.
+// AI 가 할 수 있는 일은 제목·가능한 원인·확인 항목·추가 질문 작성뿐입니다(lib/ai-order.ts).
 // 금액·가격·견적가는 어떤 경우에도 AI 에서 오지 않습니다. 아래 파서는 금액처럼 보이는 값을
 // 읽지도, 통과시키지도 않습니다. 모든 금액은 가격 엔진(/api/price/estimate)에서만 옵니다.
 
-import { CATEGORIES } from './ai-order'
 import type { PriceCatalog } from './price-engine'
-import { priceTradeGroup } from '@/lib/trade-categories'
+import { TRADE_GROUP_NAMES, priceTradeGroup } from '@/lib/trade-categories'
 
 export type StructuredIntake = {
   category: string | null
@@ -18,49 +17,6 @@ export type StructuredIntake = {
   confidence: number
   ambiguous: boolean
   candidates: { tradeId: string; category: string; subcategory: string }[]
-}
-
-export const STRUCTURE_SYSTEM_PROMPT = `너는 설비 수리 접수 내용을 구조화하는 분류기다.
-반드시 JSON 객체 하나만 출력한다. 설명 문장, 마크다운, 코드펜스를 쓰지 않는다.
-
-JSON 키는 정확히 다음 5개만 사용한다:
-- category: 문자열. 허용된 공종 목록 중 하나만 고른다. 확신이 없으면 null.
-- subcategory: 문자열. 허용된 세부 공정 목록 중 하나만 고른다. 확신이 없으면 null.
-- symptomTags: 문자열 배열. 고객이 말한 증상만 담는다. 추측한 원인은 담지 않는다.
-- missingFields: 문자열 배열. 견적을 위해 아직 확인되지 않은 정보 항목.
-- suggestedQuestions: 문자열 배열. 고객에게 물어볼 짧은 한국어 질문 최대 3개.
-
-절대 금지:
-- 금액, 가격, 견적가, 비용, 단가, 예상 비용, 숫자 원(예: 100,000원)을 어떤 키에도 쓰지 않는다.
-- price/amount/cost 같은 키를 추가하지 않는다. 금액은 별도의 가격 엔진이 계산한다.
-- 확정 진단을 쓰지 않는다. 원인은 "가능성"으로만 다루고, 확정된 사실처럼 쓰지 않는다.
-- 허용 목록에 없는 공종·세부 공정을 만들어내지 않는다. 없으면 null 을 쓴다.`
-
-export function buildStructurePrompt(input: {
-  initialText: string
-  answers: { question: string; answer: string }[]
-  photoCount?: number
-  allowedCategories: string[]
-  allowedSubcategories: string[]
-}): string {
-  const lines = [
-    '아래 접수 내용을 구조화하라.',
-    `고객 한 줄 설명: ${input.initialText}`,
-  ]
-  for (const [i, a] of input.answers.entries()) {
-    lines.push(`Q${i + 1} ${a.question} → ${a.answer}`)
-  }
-  if (input.photoCount && input.photoCount > 0) {
-    lines.push(`첨부 사진 ${input.photoCount}장 (확정 아님, 참고만)`)
-  }
-  lines.push(
-    `허용 공종(category): ${input.allowedCategories.join(', ') || '없음'}`,
-    `허용 세부 공정(subcategory): ${input.allowedSubcategories.join(', ') || '없음'}`,
-    '허용 목록에 맞는 값이 없으면 해당 키는 null 로 둔다.',
-    'suggestedQuestions 는 금액을 묻는 질문이 아니라, 현장 조건을 확인하는 질문이어야 한다.',
-    'JSON 키: category, subcategory, symptomTags, missingFields, suggestedQuestions',
-  )
-  return lines.join('\n')
 }
 
 // -----------------------------------------------------------------------------
@@ -214,7 +170,7 @@ export function parseStructuredIntake(
 
   const allowedCategories = catalog?.categories?.length
     ? catalog.categories
-    : (CATEGORIES as readonly string[]).slice()
+    : TRADE_GROUP_NAMES.slice()
 
   const rawCategory = String(pick(o, 'category', 'trade_category') ?? '').trim()
   const category = allowedCategories.includes(rawCategory) ? rawCategory : null

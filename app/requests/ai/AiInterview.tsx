@@ -141,15 +141,8 @@ export default function AiInterview() {
         setTitle(fo.title)
         setCategory(groupOf(st?.category || fo.category || '기타'))
         setSubcategory(st?.subcategory || fo.subcategory || '')
-        setDescription(
-          fo.description.includes('[방문 시') || fo.description.includes('[확인된 내용]')
-            ? fo.description
-            : [
-                fo.description,
-                fo.workLocation ? `현장: ${fo.workLocation}` : '',
-                fo.contractorCheckpoints?.length ? `사업자 확인: ${fo.contractorCheckpoints.join(', ')}` : '',
-              ].filter(Boolean).join('\n'),
-        )
+        // 서버가 고객 요청·확인된 내용·사업자 확인 항목을 고정 형식으로 조립해 줍니다.
+        setDescription(fo.description)
         setStructured(st)
         setCatalog((json.catalog || null) as CatalogPayload | null)
         setPrice((json.price || null) as PriceEstimateResponse | null)
@@ -471,13 +464,7 @@ export default function AiInterview() {
           )}
 
           <label className="block text-sm font-semibold mb-1">현장 상황</label>
-          <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={5} className="w-full border rounded-xl px-3 py-2 mb-3" />
-          {draft.contractorCheckpoints.length > 0 && (
-            <div className="mb-4 bg-blue-50 rounded-xl p-3 text-sm text-gray-700">
-              <p className="font-semibold mb-1">사업자 확인 요청</p>
-              <ul className="list-disc pl-5">{draft.contractorCheckpoints.map((c) => <li key={c}>{c}</li>)}</ul>
-            </div>
-          )}
+          <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={12} className="w-full border rounded-xl px-3 py-2 mb-3" />
           <label className="block text-sm font-semibold mb-1">주소</label>
           <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="도로명 주소" className="w-full border rounded-xl px-3 py-2 mb-2" />
           <input value={addressDetail} onChange={(e) => setAddressDetail(e.target.value)} placeholder="상세 주소" className="w-full border rounded-xl px-3 py-2 mb-3" />
