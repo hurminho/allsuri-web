@@ -1,16 +1,33 @@
 @import "tailwindcss";
 
+/* 올수리 브랜드 색: 짙은 파랑 하나만 강조색으로 씁니다. 나머지는 slate 회색. */
+@theme {
+  --color-brand-50: #eef4fb;
+  --color-brand-100: #d6e4f5;
+  --color-brand-200: #a9c6e9;
+  --color-brand-300: #7fa8d6;
+  --color-brand-400: #4f86c2;
+  --color-brand-500: #2a6fb3;
+  --color-brand-600: #185fa5;
+  --color-brand-700: #134e89;
+  --color-brand-800: #0c447c;
+  --color-brand-900: #0a2f57;
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Segoe UI', sans-serif;
+}
+
 :root {
   --background: #ffffff;
-  --foreground: #111827;
-  --primary: #2563eb;
-  --primary-dark: #1d4ed8;
+  --foreground: #0f172a;
+  --primary: #185fa5;
+  --primary-dark: #134e89;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
+  font-family: var(--font-sans);
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
 }
 
 @layer utilities {

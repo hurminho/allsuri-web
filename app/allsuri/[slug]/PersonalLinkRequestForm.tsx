@@ -1,5 +1,6 @@
 'use client'
 
+import { CircleCheck } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { supabase, CATEGORIES } from '@/lib/supabase'
 import { groupOf } from '@/lib/trade-categories'
@@ -199,20 +200,20 @@ export default function PersonalLinkRequestForm({ slug, contractorName, categori
   // ── 완료 화면 ──────────────────────────────────────────────────
   if (doneOrderId) {
     return (
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center">
-        <div className="text-5xl mb-4">✅</div>
-        <h2 className="text-xl font-bold text-gray-900">견적 요청이 접수되었습니다</h2>
-        <p className="text-sm text-gray-600 mt-3 leading-relaxed">
-          <span className="font-semibold text-blue-600">{contractorName}</span> 사장님에게만
+      <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 text-center">
+        <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-green-50 text-green-600 flex items-center justify-center"><CircleCheck className="w-7 h-7" aria-hidden="true" /></div>
+        <h2 className="text-xl font-bold text-slate-900">견적 요청이 접수되었습니다</h2>
+        <p className="text-sm text-slate-600 mt-3 leading-relaxed">
+          <span className="font-semibold text-brand-600">{contractorName}</span> 사장님에게만
           전달되었습니다.
           <br />
           확인 후 입력하신 번호로 연락드릴 예정입니다.
         </p>
-        <div className="mt-5 bg-gray-50 rounded-xl p-4 text-sm text-gray-600">
+        <div className="mt-5 bg-slate-50 rounded-xl p-4 text-sm text-slate-600">
           <p>
             접수번호 <span className="font-mono font-semibold">{doneOrderId.slice(0, 8)}</span>
           </p>
-          <p className="text-xs text-gray-400 mt-1">
+          <p className="text-xs text-slate-400 mt-1">
             휴대폰 번호와 비밀번호 4자리로 진행 상황을 확인할 수 있습니다.
           </p>
         </div>
@@ -221,7 +222,7 @@ export default function PersonalLinkRequestForm({ slug, contractorName, categori
         )}
         <a
           href="/my-order"
-          className="inline-block mt-6 bg-blue-600 text-white font-bold px-6 py-3 rounded-xl hover:bg-blue-700 transition-colors text-sm"
+          className="inline-block mt-6 bg-brand-600 text-white font-bold px-6 py-3 rounded-xl hover:bg-brand-700 transition-colors text-sm"
         >
           접수 내역 확인하기
         </a>
@@ -231,7 +232,7 @@ export default function PersonalLinkRequestForm({ slug, contractorName, categori
 
   // ── 입력 폼 ────────────────────────────────────────────────────
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
       <StepIndicator current={step} />
 
       {step === 1 && (
@@ -245,8 +246,8 @@ export default function PersonalLinkRequestForm({ slug, contractorName, categori
                   onClick={() => setCategory(c)}
                   className={`px-4 py-2 rounded-xl text-sm font-medium border transition-colors ${
                     category === c
-                      ? 'bg-blue-600 text-white border-blue-600'
-                      : 'bg-white text-gray-600 border-gray-200 hover:border-blue-300'
+                      ? 'bg-brand-600 text-white border-brand-600'
+                      : 'bg-white text-slate-600 border-slate-200 hover:border-brand-300'
                   }`}
                 >
                   {c}
@@ -289,11 +290,11 @@ export default function PersonalLinkRequestForm({ slug, contractorName, categori
               {previews.map((src, i) => (
                 <div key={src} className="relative w-20 h-20">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt="" className="w-full h-full object-cover rounded-xl border border-gray-200" />
+                  <img src={src} alt="" className="w-full h-full object-cover rounded-xl border border-slate-200" />
                   <button
                     type="button"
                     onClick={() => removeImage(i)}
-                    className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-gray-800 text-white text-xs leading-none"
+                    className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-slate-800 text-white text-xs leading-none"
                     aria-label="사진 삭제"
                   >
                     ×
@@ -304,7 +305,7 @@ export default function PersonalLinkRequestForm({ slug, contractorName, categori
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-20 h-20 rounded-xl border-2 border-dashed border-gray-300 text-gray-400 hover:border-blue-400 hover:text-blue-500 transition-colors"
+                  className="w-20 h-20 rounded-xl border-2 border-dashed border-slate-300 text-slate-400 hover:border-brand-400 hover:text-brand-500 transition-colors"
                 >
                   + 사진
                 </button>
@@ -405,13 +406,13 @@ export default function PersonalLinkRequestForm({ slug, contractorName, categori
               inputMode="numeric"
               className={inputClass}
             />
-            <p className="text-xs text-gray-400 mt-1">
+            <p className="text-xs text-slate-400 mt-1">
               나중에 접수 내역을 확인할 때 사용합니다.
             </p>
           </Field>
 
-          <div className="bg-blue-50 border border-blue-100 rounded-xl p-4">
-            <p className="text-sm font-semibold text-blue-900">
+          <div className="bg-brand-50 border border-brand-100 rounded-xl p-4">
+            <p className="text-sm font-semibold text-brand-900">
               이 요청은 {contractorName} 사장님에게만 전달됩니다
             </p>
             <label className="flex items-start gap-2 mt-3 cursor-pointer">
@@ -421,7 +422,7 @@ export default function PersonalLinkRequestForm({ slug, contractorName, categori
                 onChange={(e) => setConsent(e.target.checked)}
                 className="mt-0.5"
               />
-              <span className="text-sm text-gray-600 leading-relaxed">
+              <span className="text-sm text-slate-600 leading-relaxed">
                 견적 상담을 위해 이름·연락처·주소·사진을 {contractorName} 사장님에게 제공하는 데
                 동의합니다. (필수)
               </span>
@@ -444,7 +445,7 @@ export default function PersonalLinkRequestForm({ slug, contractorName, categori
           <button
             type="button"
             onClick={() => { setError(''); setStep((s) => (s === 3 ? 2 : 1)) }}
-            className="px-5 py-3 rounded-xl border border-gray-200 text-gray-600 font-semibold text-sm hover:bg-gray-50 transition-colors"
+            className="px-5 py-3 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-50 transition-colors"
           >
             이전
           </button>
@@ -453,7 +454,7 @@ export default function PersonalLinkRequestForm({ slug, contractorName, categori
           <button
             type="button"
             onClick={goNext}
-            className="flex-1 bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition-colors"
+            className="flex-1 bg-brand-600 text-white font-bold py-3 rounded-xl hover:bg-brand-700 transition-colors"
           >
             다음
           </button>
@@ -462,7 +463,7 @@ export default function PersonalLinkRequestForm({ slug, contractorName, categori
             type="button"
             onClick={handleSubmit}
             disabled={loading}
-            className="flex-1 bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition-colors disabled:opacity-50"
+            className="flex-1 bg-brand-600 text-white font-bold py-3 rounded-xl hover:bg-brand-700 transition-colors disabled:opacity-50"
           >
             {loading ? '접수 중...' : '무료로 견적 요청하기'}
           </button>
@@ -473,7 +474,7 @@ export default function PersonalLinkRequestForm({ slug, contractorName, categori
 }
 
 const inputClass =
-  'w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent'
+  'w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent'
 
 function Field({
   label,
@@ -486,7 +487,7 @@ function Field({
 }) {
   return (
     <div>
-      <label className="block text-sm font-semibold text-gray-700 mb-2">
+      <label className="block text-sm font-semibold text-slate-700 mb-2">
         {label}
         {required && <span className="text-red-500 ml-0.5">*</span>}
       </label>
@@ -510,8 +511,8 @@ function Chip({
       onClick={onClick}
       className={`px-3.5 py-2 rounded-xl text-sm font-medium border transition-colors ${
         active
-          ? 'bg-blue-600 text-white border-blue-600'
-          : 'bg-white text-gray-600 border-gray-200 hover:border-blue-300'
+          ? 'bg-brand-600 text-white border-brand-600'
+          : 'bg-white text-slate-600 border-slate-200 hover:border-brand-300'
       }`}
     >
       {children}
@@ -535,22 +536,22 @@ function StepIndicator({ current }: { current: Step }) {
                 s.num < current
                   ? 'bg-green-500 text-white'
                   : s.num === current
-                  ? 'bg-blue-600 text-white shadow'
-                  : 'bg-gray-200 text-gray-400'
+                  ? 'bg-brand-600 text-white shadow'
+                  : 'bg-slate-200 text-slate-400'
               }`}
             >
               {s.num < current ? '✓' : s.num}
             </div>
             <span
               className={`text-xs mt-1 ${
-                s.num === current ? 'text-blue-600 font-semibold' : 'text-gray-400'
+                s.num === current ? 'text-brand-600 font-semibold' : 'text-slate-400'
               }`}
             >
               {s.label}
             </span>
           </div>
           {i < steps.length - 1 && (
-            <div className={`w-12 h-0.5 mx-2 mb-4 ${s.num < current ? 'bg-green-400' : 'bg-gray-200'}`} />
+            <div className={`w-12 h-0.5 mx-2 mb-4 ${s.num < current ? 'bg-green-400' : 'bg-slate-200'}`} />
           )}
         </div>
       ))}

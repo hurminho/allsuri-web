@@ -1,7 +1,10 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
-import { supabase, CATEGORIES, CATEGORY_ICONS } from '@/lib/supabase'
+import { ArrowRight, Check, ClipboardList, Globe, MessagesSquare, Phone, Scale } from 'lucide-react'
+import { supabase, CATEGORIES } from '@/lib/supabase'
+import CategoryIcon from '@/components/CategoryIcon'
+import QuickRequest from '@/components/QuickRequest'
 import { getFeaturedBusinesses, websiteLabel, type FeaturedBusiness } from '@/lib/public-business'
 import { GUIDE_GROUPS, guideLinkLabel } from '@/lib/service-guides'
 import { SITE_NAME, absoluteUrl } from '@/lib/site'
@@ -14,10 +17,12 @@ export const metadata: Metadata = {
 export const revalidate = 300
 
 const steps = [
-  { num: '01', title: '견적 요청', desc: '어떤 수리가 필요한지\n간단히 입력하세요', icon: '📝' },
-  { num: '02', title: '업체 매칭', desc: '작업이 가능한 전문 업체가\n직접 견적서를 보내드립니다', icon: '🔔' },
-  { num: '03', title: '비교 선택', desc: '받은 견적을 비교해\n마음에 드는 업체를 선택하세요', icon: '✅' },
+  { title: '한 줄로 요청', desc: '상황을 적으면 필요한 것만 몇 가지 여쭤보고 견적 요청서를 만들어 드립니다.', Icon: ClipboardList },
+  { title: '업체가 직접 견적', desc: '작업할 수 있는 등록 업체가 요청서를 보고 견적을 보냅니다.', Icon: MessagesSquare },
+  { title: '비교하고 선택', desc: '받은 견적을 비교해 마음에 드는 업체를 고르세요.', Icon: Scale },
 ]
+
+const promises = ['견적 요청 무료', '앱 설치·회원가입 없이', '전화번호로 견적 확인']
 
 type WebAd = { id: string; title: string; image_url: string | null; link_url: string | null; position: string }
 
@@ -73,154 +78,132 @@ export default async function Home() {
       />
       {/* 알림 배너 (관리자 설정 시 표시) */}
       {noticeBannerActive && settings.notice_banner && (
-        <div className="bg-blue-700 text-white text-center text-sm py-2 px-4 font-medium">
-          📢 {settings.notice_banner}
+        <div className="bg-brand-800 text-white text-center text-sm py-2 px-4">
+          {settings.notice_banner}
         </div>
       )}
       {/* 홈 상단 광고 배너 */}
       {homeTopAds.map(ad => (
-        <a key={ad.id} href={ad.link_url || '#'} target="_blank" rel="noopener" className="block">
-          {ad.image_url
-            ? <Image src={ad.image_url} alt={ad.title} width={1200} height={200} className="w-full max-h-32 object-cover" />
-            : <div className="bg-gradient-to-r from-purple-600 to-blue-600 text-white text-center py-4 font-bold">{ad.title}</div>
-          }
-        </a>
+        <AdBanner key={ad.id} ad={ad} height={128} />
       ))}
-      {/* Hero */}
-      <section className="bg-gradient-to-br from-blue-600 to-blue-800 text-white py-20 px-4">
-        <div className="max-w-3xl mx-auto text-center">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <Image src="/app-icon.png" alt="올수리" width={52} height={52} className="rounded-2xl shadow-md" />
-            <span className="text-3xl font-extrabold tracking-tight">올수리</span>
-          </div>
-          <p className="text-blue-200 text-sm font-medium mb-3 tracking-wider uppercase">앱 설치 없이 · 회원가입 없이 · 무료로</p>
-          <h1 className="text-3xl md:text-5xl font-bold leading-tight mb-5">
-            집수리·설비·청소 견적,<br />
-            <span className="text-yellow-300">올수리</span>에서 해결하세요
+
+      {/* 첫 화면: 한 줄 입력창 */}
+      <section className="bg-white px-4 pt-14 pb-16 md:pt-20 md:pb-20 border-b border-slate-200">
+        <div className="max-w-5xl mx-auto"><div className="max-w-3xl">
+          <p className="text-sm font-medium text-brand-600 mb-3">집수리·설비·청소 견적 비교</p>
+          <h1 className="text-[1.75rem] sm:text-3xl md:text-[2.75rem] font-bold text-slate-900 leading-tight tracking-tight text-balance">
+            우리 집 수리 견적,<br />
+            전문 업체에 한 번에 받아 보세요
           </h1>
-          <p className="text-blue-100 text-lg mb-8 leading-relaxed">
-            누수·하수구 막힘·보일러부터 입주청소·에어컨 청소까지<br className="hidden md:block" />
-            등록된 전문 업체가 직접 견적서를 보내드립니다
+          <p className="text-slate-600 text-base md:text-lg mt-4 mb-8 leading-relaxed text-balance">
+            누수·하수구 막힘·보일러부터 입주청소·에어컨 청소까지.
+            상황을 한 줄로 적으면 필요한 것만 여쭤보고, 등록된 전문 업체가 직접 견적을 보냅니다.
           </p>
-          <Link
-            href="/requests/ai"
-            className="inline-block bg-yellow-400 hover:bg-yellow-300 text-gray-900 font-bold text-lg px-8 py-4 rounded-xl shadow-lg transition-all hover:scale-105"
-          >
-            한 줄 견적 요청 AI →
-          </Link>
-          <p className="mt-3 text-blue-100 text-sm">무슨 공사인지 몰라도 괜찮아요. 상황을 한 줄로 알려주세요.</p>
-          <p className="mt-4 text-blue-200 text-sm">요청 비용 무료 · 앱 설치 불필요 · <Link href="/requests?mode=manual" className="underline">직접 입력하기</Link></p>
-        </div>
+          <QuickRequest />
+          <ul className="flex flex-wrap gap-x-6 gap-y-2 mt-8 text-sm text-slate-600">
+            {promises.map((p) => (
+              <li key={p} className="flex items-center gap-1.5">
+                <Check className="w-4 h-4 text-brand-600" aria-hidden="true" />
+                {p}
+              </li>
+            ))}
+            <li>
+              <Link href="/requests?mode=manual" className="underline underline-offset-4 decoration-slate-300 hover:text-brand-700">
+                양식으로 직접 작성하기
+              </Link>
+            </li>
+          </ul>
+        </div></div>
       </section>
 
-      {/* Categories */}
-      <section className="py-14 px-4 bg-white">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-2xl font-bold text-center text-gray-800 mb-8">어떤 집수리·설비·청소가 필요하신가요?</h2>
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
+      {/* 공종 */}
+      <section className="py-16 px-4 bg-slate-50">
+        <div className="max-w-5xl mx-auto">
+          <h2 className="text-2xl font-bold text-slate-900 mb-2">어떤 작업이 필요하신가요?</h2>
+          <p className="text-slate-600 mb-8">분야를 고르면 해당 업체에게 견적을 요청할 수 있습니다.</p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
             {CATEGORIES.map((cat) => (
               <Link
                 key={cat}
                 href={`/requests?category=${encodeURIComponent(cat)}`}
-                className="flex flex-col items-center gap-2 p-4 rounded-xl border border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition-all group"
+                className="flex items-center gap-3 px-4 py-4 rounded-xl bg-white border border-slate-200 hover:border-brand-600 transition-colors group"
               >
-                <span className="text-3xl">{CATEGORY_ICONS[cat]}</span>
-                <span className="text-sm font-medium text-gray-700 group-hover:text-blue-600">{cat}</span>
+                <span className="w-10 h-10 shrink-0 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center">
+                  <CategoryIcon category={cat} />
+                </span>
+                <span className="text-[15px] font-medium text-slate-800 group-hover:text-brand-700">{cat}</span>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* How it works */}
-      <section className="py-14 px-4 bg-gray-50">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-2xl font-bold text-center text-gray-800 mb-2">어떻게 이용하나요?</h2>
-          <p className="text-center text-gray-500 mb-10">3단계로 간편하게</p>
-          <div className="grid md:grid-cols-3 gap-6">
-            {steps.map((step) => (
-              <div key={step.num} className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 text-center">
-                <div className="text-4xl mb-3">{step.icon}</div>
-                <div className="text-blue-600 font-bold text-sm mb-1">STEP {step.num}</div>
-                <h3 className="text-lg font-bold text-gray-800 mb-2">{step.title}</h3>
-                <p className="text-gray-500 text-sm leading-relaxed whitespace-pre-line">{step.desc}</p>
-              </div>
+      {/* 이용 방법 */}
+      <section className="py-16 px-4 bg-white">
+        <div className="max-w-5xl mx-auto">
+          <h2 className="text-2xl font-bold text-slate-900 mb-8">이렇게 진행됩니다</h2>
+          <ol className="grid md:grid-cols-3 gap-6">
+            {steps.map(({ title, desc, Icon }, i) => (
+              <li key={title} className="border-t-2 border-slate-900 pt-5">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-sm font-semibold text-brand-600">{String(i + 1).padStart(2, '0')}</span>
+                  <Icon className="w-5 h-5 text-slate-500" strokeWidth={1.75} aria-hidden="true" />
+                </div>
+                <h3 className="text-lg font-bold text-slate-900 mb-1.5">{title}</h3>
+                <p className="text-slate-600 text-[15px] leading-relaxed">{desc}</p>
+              </li>
             ))}
-          </div>
-          <div className="text-center mt-8">
-            <Link
-              href="/requests/ai"
-              className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-3 rounded-xl transition-colors"
-            >
-              한 줄 견적 요청 AI
-            </Link>
-          </div>
+          </ol>
         </div>
       </section>
 
-      {/* 이번 달 우수 업체 */}
+      {/* 이번 달 우수 업체 (광고) */}
       {featured.length > 0 && (
-        <section className="py-14 px-4 bg-white">
-          <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-8">
-              <span className="inline-block bg-yellow-100 text-yellow-700 text-xs font-bold px-3 py-1 rounded-full mb-2">⭐ 광고</span>
-              <h2 className="text-2xl font-bold text-gray-900">이번 달 우수 업체</h2>
-              <p className="text-gray-500 mt-1 text-sm">검증된 전문 업체를 만나보세요</p>
+        <section className="py-16 px-4 bg-slate-50">
+          <div className="max-w-5xl mx-auto">
+            <div className="flex items-end justify-between gap-4 mb-8">
+              <div>
+                <h2 className="text-2xl font-bold text-slate-900">이번 달 우수 업체</h2>
+                <p className="text-slate-600 mt-1">올수리에 등록된 전문 업체입니다.</p>
+              </div>
+              <span className="text-xs text-slate-500 border border-slate-300 rounded px-2 py-0.5 shrink-0">광고</span>
             </div>
-            <div className="grid md:grid-cols-3 gap-5">
-              {featured.map((biz, idx) => (
-                <div key={biz.id}
-                  className="bg-white rounded-2xl border border-gray-100 hover:border-blue-300 hover:shadow-md p-5 transition-all relative group flex flex-col">
+            <div className="grid md:grid-cols-3 gap-4">
+              {featured.map((biz) => (
+                <div key={biz.id} className="bg-white rounded-xl border border-slate-200 hover:border-brand-600 p-5 transition-colors flex flex-col group">
                   <Link href={`/business/${biz.userId}`} className="block flex-1">
-                    {/* 순위 배지 */}
-                    <div className="absolute top-4 right-4 w-7 h-7 bg-blue-600 text-white rounded-full flex items-center justify-center text-xs font-bold">
-                      {idx + 1}
-                    </div>
-                    {/* 아바타 */}
-                    <div className="w-14 h-14 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600 font-bold text-xl mb-3 overflow-hidden">
-                      {biz.avatarUrl
-                        ? // eslint-disable-next-line @next/next/no-img-element
-                          <img src={biz.avatarUrl} alt={biz.businessName} className="w-full h-full object-cover" />
-                        : biz.businessName[0]}
-                    </div>
-                    {/* 업체명 */}
-                    <div className="font-bold text-gray-900 text-base mb-0.5 group-hover:text-blue-600 transition-colors">
-                      {biz.businessName}
-                    </div>
-                    {/* 평점 */}
-                    {biz.avgRating !== null ? (
-                      <div className="flex items-center gap-1 mb-1">
-                        <span className="text-yellow-400 text-sm">{'★'.repeat(Math.round(biz.avgRating))}{'☆'.repeat(5 - Math.round(biz.avgRating))}</span>
-                        <span className="text-sm font-semibold text-gray-700">{biz.avgRating.toFixed(1)}</span>
-                        <span className="text-xs text-gray-400">({biz.reviewCount})</span>
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="w-12 h-12 rounded-lg bg-brand-50 flex items-center justify-center text-brand-700 font-bold text-lg overflow-hidden shrink-0">
+                        {biz.avatarUrl
+                          ? // eslint-disable-next-line @next/next/no-img-element
+                            <img src={biz.avatarUrl} alt={biz.businessName} className="w-full h-full object-cover" />
+                          : biz.businessName[0]}
                       </div>
-                    ) : (
-                      <div className="text-xs text-gray-300 mb-1">리뷰 없음</div>
-                    )}
-                    {/* 카테고리 · 지역 */}
-                    <div className="text-xs text-gray-500 mb-2">{biz.category}{biz.region ? ` · ${biz.region}` : ''}</div>
-                    {biz.jobsCount > 0 && (
-                      <div className="text-xs text-gray-400 mt-1">완료 {biz.jobsCount}건</div>
-                    )}
+                      <div className="min-w-0">
+                        <div className="font-bold text-slate-900 truncate group-hover:text-brand-700">
+                          {biz.businessName}
+                        </div>
+                        <div className="text-sm text-slate-500 truncate">{[biz.category, biz.region].filter(Boolean).join(' · ')}</div>
+                      </div>
+                    </div>
+                    <div className="text-sm text-slate-600">
+                      {biz.avgRating !== null
+                        ? <>평점 <span className="font-semibold text-slate-900">{biz.avgRating.toFixed(1)}</span> <span className="text-slate-400">(리뷰 {biz.reviewCount})</span></>
+                        : <span className="text-slate-400">아직 리뷰가 없습니다</span>}
+                      {biz.jobsCount > 0 && <span className="text-slate-400"> · 완료 {biz.jobsCount}건</span>}
+                    </div>
                   </Link>
-                  {/* 연락처: 웹사이트 → 전화 순 */}
                   {(biz.websiteUrl || biz.phonenumber) && (
-                    <div className="flex flex-col gap-1 mt-2 pt-2 border-t border-gray-100">
+                    <div className="flex flex-col gap-1.5 mt-4 pt-4 border-t border-slate-100 text-sm">
                       {biz.websiteUrl && (
-                        <a href={biz.websiteUrl} target="_blank" rel="noopener"
-                          className="flex items-center gap-1 text-sm text-blue-600 font-semibold hover:text-blue-700">
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0zM3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 010 18M12 3a15 15 0 000 18" />
-                          </svg>
+                        <a href={biz.websiteUrl} target="_blank" rel="noopener" className="flex items-center gap-1.5 text-brand-700 font-medium hover:underline">
+                          <Globe className="w-4 h-4" aria-hidden="true" />
                           {websiteLabel(biz.websiteUrl)}
                         </a>
                       )}
                       {biz.phonenumber && (
-                        <a href={`tel:${biz.phonenumber}`}
-                          className="flex items-center gap-1 text-sm text-blue-600 font-semibold hover:text-blue-700">
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                          </svg>
+                        <a href={`tel:${biz.phonenumber}`} className="flex items-center gap-1.5 text-brand-700 font-medium hover:underline">
+                          <Phone className="w-4 h-4" aria-hidden="true" />
                           {biz.phonenumber}
                         </a>
                       )}
@@ -234,99 +217,82 @@ export default async function Home() {
       )}
 
       {/* 수리 종류별 안내 */}
-      <section className="py-14 px-4 bg-gray-50">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-2xl font-bold text-center text-gray-800 mb-2">어떤 작업이 필요한지 모르시겠다면</h2>
-          <p className="text-center text-gray-500 mb-10">증상과 확인할 점부터 정리해 두었습니다</p>
+      <section className="py-16 px-4 bg-white">
+        <div className="max-w-5xl mx-auto">
+          <h2 className="text-2xl font-bold text-slate-900 mb-2">어떤 작업이 필요한지 모르시겠다면</h2>
+          <p className="text-slate-600 mb-8">증상별로 원인과 확인할 점을 정리해 두었습니다.</p>
           {GUIDE_GROUPS.map((group) => (
-            <div key={group.kind} className="mb-8">
-              <h3 className="text-lg font-bold text-gray-800 mb-3">{group.title} 견적</h3>
-              <div className="grid sm:grid-cols-2 gap-4">
+            <div key={group.kind} className="mb-10 last:mb-0">
+              <h3 className="text-sm font-semibold text-slate-500 mb-3">{group.title} 견적</h3>
+              <div className="grid sm:grid-cols-2 border-t border-slate-200">
                 {group.guides.map((guide) => (
                   <Link
                     key={guide.slug}
                     href={`/services/${guide.slug}`}
-                    className="bg-white rounded-2xl border border-gray-200 hover:border-blue-400 hover:shadow-sm p-5 transition-all"
+                    className="flex items-start justify-between gap-4 py-4 sm:pr-6 border-b border-slate-200 group"
                   >
-                    <h4 className="font-bold text-gray-900 mb-1.5">{guideLinkLabel(guide)}</h4>
-                    <p className="text-sm text-gray-500 leading-relaxed">{guide.description}</p>
-                    <span className="inline-block text-sm text-blue-600 font-semibold mt-3">자세히 보기 →</span>
+                    <div>
+                      <h4 className="font-semibold text-slate-900 group-hover:text-brand-700">{guideLinkLabel(guide)}</h4>
+                      <p className="text-sm text-slate-500 leading-relaxed mt-1">{guide.description}</p>
+                    </div>
+                    <ArrowRight className="w-4 h-4 mt-1 shrink-0 text-slate-400 group-hover:text-brand-600" aria-hidden="true" />
                   </Link>
                 ))}
               </div>
             </div>
           ))}
-          <div className="text-center mt-8">
-            <Link href="/services" className="text-blue-600 font-semibold hover:underline">
-              설비·청소 안내 전체 보기 →
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* 이용 조건 — 검증 가능한 사실만 */}
-      <section className="py-12 px-4 bg-blue-600 text-white">
-        <div className="max-w-4xl mx-auto grid grid-cols-3 text-center gap-4">
-          <div>
-            <div className="text-2xl md:text-3xl font-bold">무료</div>
-            <div className="text-blue-200 text-sm mt-1">견적 요청 비용</div>
-          </div>
-          <div>
-            <div className="text-2xl md:text-3xl font-bold">앱 없이</div>
-            <div className="text-blue-200 text-sm mt-1">웹에서 바로 요청</div>
-          </div>
-          <div>
-            <div className="text-2xl md:text-3xl font-bold">가입 없이</div>
-            <div className="text-blue-200 text-sm mt-1">전화번호로 조회</div>
-          </div>
+          <Link href="/services" className="inline-flex items-center gap-1 mt-8 text-brand-700 font-medium hover:underline">
+            설비·청소 안내 전체 보기
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </Link>
         </div>
       </section>
 
       {/* 홈 중간 광고 */}
       {homeMiddleAds.length > 0 && (
-        <div className="py-4 px-4 bg-gray-50">
-          <div className="max-w-4xl mx-auto flex flex-col gap-3">
-            {homeMiddleAds.map(ad => (
-              <a key={ad.id} href={ad.link_url || '#'} target="_blank" rel="noopener" className="block rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
-                {ad.image_url
-                  ? <Image src={ad.image_url} alt={ad.title} width={1000} height={160} className="w-full object-cover max-h-40" />
-                  : <div className="bg-gradient-to-r from-green-500 to-teal-500 text-white text-center py-6 font-bold text-lg">{ad.title}</div>
-                }
-              </a>
-            ))}
+        <div className="py-4 px-4 bg-slate-50">
+          <div className="max-w-5xl mx-auto flex flex-col gap-3">
+            {homeMiddleAds.map(ad => <AdBanner key={ad.id} ad={ad} height={160} rounded />)}
           </div>
         </div>
       )}
 
-      {/* CTA */}
-      <section className="py-16 px-4 bg-gray-900 text-white text-center">
-        <div className="max-w-2xl mx-auto">
-          <h2 className="text-2xl md:text-3xl font-bold mb-3">지금 바로 무료 견적을 받아보세요</h2>
-          <p className="text-gray-400 mb-8">앱 설치 · 회원가입 불필요. 3분이면 충분합니다.</p>
+      {/* 마지막 안내 */}
+      <section className="py-16 px-4 bg-brand-900 text-white">
+        <div className="max-w-5xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div>
+            <h2 className="text-2xl md:text-3xl font-bold">무료로 견적을 받아 보세요</h2>
+            <p className="text-brand-200 mt-2">앱 설치와 회원가입 없이, 한 줄이면 시작할 수 있습니다.</p>
+          </div>
           <Link
             href="/requests/ai"
-            className="inline-block bg-yellow-400 hover:bg-yellow-300 text-gray-900 font-bold text-lg px-10 py-4 rounded-xl transition-all hover:scale-105"
+            className="inline-flex items-center justify-center gap-1.5 bg-white text-brand-900 font-semibold px-7 py-3.5 rounded-lg hover:bg-brand-50 transition-colors shrink-0"
           >
-            한 줄 견적 요청 AI →
+            견적 요청하기
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>
         </div>
       </section>
 
       {/* 홈 하단 광고 */}
       {homeBottomAds.length > 0 && (
-        <div className="py-4 px-4 bg-white border-t border-gray-100">
-          <div className="max-w-4xl mx-auto flex flex-col gap-3">
-            {homeBottomAds.map(ad => (
-              <a key={ad.id} href={ad.link_url || '#'} target="_blank" rel="noopener" className="block rounded-xl overflow-hidden">
-                {ad.image_url
-                  ? <Image src={ad.image_url} alt={ad.title} width={1000} height={120} className="w-full object-cover max-h-32" />
-                  : <div className="bg-gradient-to-r from-orange-500 to-red-500 text-white text-center py-5 font-bold">{ad.title}</div>
-                }
-              </a>
-            ))}
+        <div className="py-4 px-4 bg-white border-t border-slate-100">
+          <div className="max-w-5xl mx-auto flex flex-col gap-3">
+            {homeBottomAds.map(ad => <AdBanner key={ad.id} ad={ad} height={128} rounded />)}
           </div>
         </div>
       )}
     </>
+  )
+}
+
+/** 관리자가 등록한 광고 배너. 이미지가 없으면 제목만 차분하게 보여 줍니다. */
+function AdBanner({ ad, height, rounded = false }: { ad: WebAd; height: number; rounded?: boolean }) {
+  return (
+    <a href={ad.link_url || '#'} target="_blank" rel="noopener" className={`block overflow-hidden ${rounded ? 'rounded-xl' : ''}`}>
+      {ad.image_url
+        ? <Image src={ad.image_url} alt={ad.title} width={1200} height={height} className="w-full object-cover" style={{ maxHeight: height }} />
+        : <div className="bg-slate-100 text-slate-800 text-center py-4 font-medium">{ad.title}</div>}
+    </a>
   )
 }

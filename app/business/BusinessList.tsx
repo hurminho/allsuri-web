@@ -1,5 +1,6 @@
 'use client'
 
+import { MapPin, Store } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 
@@ -24,15 +25,15 @@ function StarRating({ rating, count }: { rating: number; count: number }) {
   const half = rating - full >= 0.5
   return (
     <div className="flex items-center gap-1">
-      <div className="flex text-yellow-400 text-sm">
+      <div className="flex text-amber-500 text-sm">
         {[1, 2, 3, 4, 5].map((i) => (
           <span key={i}>
             {i <= full ? '★' : i === full + 1 && half ? '½' : '☆'}
           </span>
         ))}
       </div>
-      <span className="text-sm font-semibold text-gray-700">{rating.toFixed(1)}</span>
-      <span className="text-xs text-gray-400">({count})</span>
+      <span className="text-sm font-semibold text-slate-700">{rating.toFixed(1)}</span>
+      <span className="text-xs text-slate-400">({count})</span>
     </div>
   )
 }
@@ -47,10 +48,10 @@ function BusinessCard({ b }: { b: Business }) {
   return (
     <Link
       href={`/business/${b.id}`}
-      className="bg-white rounded-2xl border border-gray-100 hover:border-blue-300 hover:shadow-md p-5 transition-all block"
+      className="bg-white rounded-2xl border border-slate-100 hover:border-brand-300 hover:shadow-md p-5 transition-all block"
     >
       <div className="flex items-start gap-3 mb-3">
-        <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-lg overflow-hidden flex-shrink-0">
+        <div className="w-12 h-12 rounded-full bg-brand-100 flex items-center justify-center text-brand-600 font-bold text-lg overflow-hidden flex-shrink-0">
           {b.avatar_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={b.avatar_url} alt={displayName} className="w-full h-full object-cover" />
@@ -59,12 +60,12 @@ function BusinessCard({ b }: { b: Business }) {
           )}
         </div>
         <div className="flex-1 min-w-0">
-          <div className="font-bold text-gray-900 truncate">{displayName}</div>
+          <div className="font-bold text-slate-900 truncate">{displayName}</div>
           {showPersonName && (
-            <div className="text-xs text-gray-400 truncate mt-0.5">사장님 성함: {b.name}</div>
+            <div className="text-xs text-slate-400 truncate mt-0.5">사장님 성함: {b.name}</div>
           )}
           {b.address && (
-            <div className="text-xs text-gray-400 truncate mt-0.5">📍 {b.address}</div>
+            <div className="text-xs text-slate-400 truncate mt-0.5"><MapPin className="inline w-3 h-3 mr-1 -mt-0.5" aria-hidden="true" />{b.address}</div>
           )}
         </div>
       </div>
@@ -75,13 +76,13 @@ function BusinessCard({ b }: { b: Business }) {
           {b.specialties.slice(0, 4).map((s) => (
             <span
               key={s}
-              className="text-xs bg-blue-50 text-blue-600 px-2.5 py-0.5 rounded-full font-medium"
+              className="text-xs bg-brand-50 text-brand-600 px-2.5 py-0.5 rounded-full font-medium"
             >
               {s}
             </span>
           ))}
           {b.specialties.length > 4 && (
-            <span className="text-xs text-gray-400 px-1">+{b.specialties.length - 4}</span>
+            <span className="text-xs text-slate-400 px-1">+{b.specialties.length - 4}</span>
           )}
         </div>
       )}
@@ -91,11 +92,11 @@ function BusinessCard({ b }: { b: Business }) {
         {b.reviewCount > 0 ? (
           <StarRating rating={b.avgRating} count={b.reviewCount} />
         ) : (
-          <span className="text-xs text-gray-300">후기 없음</span>
+          <span className="text-xs text-slate-300">후기 없음</span>
         )}
         {(b.jobs_accepted_count ?? 0) > 0 && (
-          <span className="text-xs text-gray-400">
-            완료 <span className="font-semibold text-gray-600">{b.jobs_accepted_count}</span>건
+          <span className="text-xs text-slate-400">
+            완료 <span className="font-semibold text-slate-600">{b.jobs_accepted_count}</span>건
           </span>
         )}
       </div>
@@ -146,19 +147,19 @@ export default function BusinessList({ initialCount }: { initialCount: number })
     return (
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="bg-white rounded-2xl border border-gray-100 p-5 animate-pulse">
+          <div key={i} className="bg-white rounded-2xl border border-slate-100 p-5 animate-pulse">
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-12 h-12 rounded-full bg-gray-200" />
+              <div className="w-12 h-12 rounded-full bg-slate-200" />
               <div className="flex-1">
-                <div className="h-4 bg-gray-200 rounded w-2/3 mb-1" />
-                <div className="h-3 bg-gray-100 rounded w-1/2" />
+                <div className="h-4 bg-slate-200 rounded w-2/3 mb-1" />
+                <div className="h-3 bg-slate-100 rounded w-1/2" />
               </div>
             </div>
             <div className="flex gap-1 mb-3">
-              <div className="h-5 bg-gray-100 rounded-full w-14" />
-              <div className="h-5 bg-gray-100 rounded-full w-14" />
+              <div className="h-5 bg-slate-100 rounded-full w-14" />
+              <div className="h-5 bg-slate-100 rounded-full w-14" />
             </div>
-            <div className="h-3 bg-gray-100 rounded w-1/3" />
+            <div className="h-3 bg-slate-100 rounded w-1/3" />
           </div>
         ))}
       </div>
@@ -167,8 +168,8 @@ export default function BusinessList({ initialCount }: { initialCount: number })
 
   if (businesses.length === 0) {
     return (
-      <div className="text-center py-16 text-gray-400">
-        <div className="text-5xl mb-4">🏪</div>
+      <div className="text-center py-16 text-slate-400">
+        <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><Store className="w-7 h-7" aria-hidden="true" /></div>
         <p className="text-lg font-medium">등록된 사업자가 없습니다</p>
       </div>
     )
@@ -188,7 +189,7 @@ export default function BusinessList({ initialCount }: { initialCount: number })
           <button
             onClick={loadMore}
             disabled={loadingMore}
-            className="px-8 py-3 bg-white border border-gray-300 text-gray-700 rounded-xl text-sm font-semibold hover:border-blue-400 hover:text-blue-600 transition-colors disabled:opacity-50"
+            className="px-8 py-3 bg-white border border-slate-300 text-slate-700 rounded-xl text-sm font-semibold hover:border-brand-400 hover:text-brand-600 transition-colors disabled:opacity-50"
           >
             {loadingMore ? (
               <span className="flex items-center gap-2 justify-center">
@@ -206,7 +207,7 @@ export default function BusinessList({ initialCount }: { initialCount: number })
       )}
 
       {!hasMore && businesses.length > 0 && (
-        <p className="mt-8 text-center text-sm text-gray-400">
+        <p className="mt-8 text-center text-sm text-slate-400">
           전체 {total}개 업체를 모두 불러왔습니다
         </p>
       )}

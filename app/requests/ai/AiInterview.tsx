@@ -114,7 +114,7 @@ export default function AiInterview() {
     }))
   }, [price, structured])
 
-  async function callAi(nextAnswers: InterviewAnswer[]) {
+  async function callAi(nextAnswers: InterviewAnswer[], initialText = text) {
     setLoading(true)
     setError('')
     try {
@@ -123,7 +123,7 @@ export default function AiInterview() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           sessionId,
-          initialText: text.trim(),
+          initialText: initialText.trim(),
           answers: nextAnswers,
           photoUrls,
           address: address.trim() || undefined,
@@ -217,14 +217,27 @@ export default function AiInterview() {
     track('ai_order_trade_selected', { sessionId, tradeId: id })
   }
 
-  async function start() {
-    if (text.trim().length < 5) {
+  async function start(value = text) {
+    if (value.trim().length < 5) {
       setError('상황을 5자 이상 적어 주세요.')
       return
     }
     track('ai_order_started', { sessionId })
-    await callAi([])
+    await callAi([], value)
   }
+
+  // 첫 화면 한 줄 입력창(?q=)에서 넘어오면 그 문장으로 바로 질문을 시작합니다.
+  const startedFromUrl = useRef(false)
+  useEffect(() => {
+    if (startedFromUrl.current) return
+    startedFromUrl.current = true
+    const q = new URLSearchParams(window.location.search).get('q')?.trim().slice(0, 500) || ''
+    if (q.length < 5) return
+    setText(q)
+    void start(q)
+    // 처음 한 번만 실행합니다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   async function answer(value: string, label?: string) {
     if (!question) return
@@ -312,13 +325,13 @@ export default function AiInterview() {
   const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10)
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 md:p-8">
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8">
       {phase !== 'done' && (
         <div className="mb-6">
-          <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
-            <div className="h-full bg-blue-600 transition-all" style={{ width: `${phase === 'confirm' ? 100 : Math.max(8, progress * 100)}%` }} />
+          <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+            <div className="h-full bg-brand-600 transition-all" style={{ width: `${phase === 'confirm' ? 100 : Math.max(8, progress * 100)}%` }} />
           </div>
-          <p className="text-xs text-gray-400 mt-2">
+          <p className="text-xs text-slate-400 mt-2">
             {wrappingUp ? '답변을 바탕으로 현장 상황을 정리하고 있어요' : '필요한 내용만 이어서 확인해요'}
           </p>
         </div>
@@ -326,22 +339,22 @@ export default function AiInterview() {
 
       {phase === 'input' && (
         <>
-          <h2 className="text-xl font-bold text-gray-900 mb-2">어떤 문제가 있나요?</h2>
-          <p className="text-sm text-gray-500 mb-4">무슨 공사인지 몰라도 괜찮아요. 상황을 한 줄로 알려주세요.</p>
+          <h2 className="text-xl font-bold text-slate-900 mb-2">어떤 문제가 있나요?</h2>
+          <p className="text-sm text-slate-500 mb-4">무슨 공사인지 몰라도 괜찮아요. 상황을 한 줄로 알려주세요.</p>
           <textarea
             value={text}
             onChange={(e) => setText(e.target.value.slice(0, 500))}
             rows={4}
             placeholder="예: 싱크대 밑에서 물이 새요."
-            className="w-full border border-gray-300 rounded-xl px-4 py-3 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="w-full border border-slate-300 rounded-xl px-4 py-3 text-slate-900 focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
           />
-          <p className="text-xs text-gray-400 mt-1 text-right">{text.length}/500</p>
+          <p className="text-xs text-slate-400 mt-1 text-right">{text.length}/500</p>
           {error && <p className="text-sm text-red-600 mt-2">{error}</p>}
           <button
             type="button"
             disabled={loading}
-            onClick={start}
-            className="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl disabled:opacity-60"
+            onClick={() => start()}
+            className="mt-4 w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3 rounded-xl disabled:opacity-60"
           >
             {loading ? (wrappingUp ? '현장 상황 정리 중...' : '다음 질문으로...') : 'AI에게 알려주기'}
           </button>
@@ -350,8 +363,8 @@ export default function AiInterview() {
 
       {phase === 'question' && question && (
         <>
-          <h2 className="text-xl font-bold text-gray-900 mb-2">{question.question}</h2>
-          <p className="text-xs text-gray-400 mb-4">선택만 하시면 됩니다. 모르면 “잘 모르겠어요”를 눌러 주세요.</p>
+          <h2 className="text-xl font-bold text-slate-900 mb-2">{question.question}</h2>
+          <p className="text-xs text-slate-400 mb-4">선택만 하시면 됩니다. 모르면 “잘 모르겠어요”를 눌러 주세요.</p>
           <div className="grid gap-2">
             {(question.options && question.options.length > 0
               ? question.options
@@ -362,7 +375,7 @@ export default function AiInterview() {
                 type="button"
                 disabled={loading}
                 onClick={() => answer(opt.value, opt.label)}
-                className="text-left px-4 py-3 rounded-xl border border-gray-200 hover:border-blue-500 hover:bg-blue-50 font-medium text-gray-800 disabled:opacity-50"
+                className="text-left px-4 py-3 rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50 font-medium text-slate-800 disabled:opacity-50"
               >
                 {opt.label}
               </button>
@@ -372,16 +385,16 @@ export default function AiInterview() {
             <ShortAnswer disabled={loading} onSubmit={(v) => answer(v)} />
           )}
           <div className="mt-6 flex items-center justify-between">
-            <button type="button" onClick={() => fileRef.current?.click()} className="text-sm text-blue-600 font-semibold">사진 추가</button>
-            <Link href="/requests?mode=manual" className="text-sm text-gray-500" onClick={() => track('ai_order_fallback_manual', { sessionId })}>직접 작성할게요</Link>
+            <button type="button" onClick={() => fileRef.current?.click()} className="text-sm text-brand-600 font-semibold">사진 추가</button>
+            <Link href="/requests?mode=manual" className="text-sm text-slate-500" onClick={() => track('ai_order_fallback_manual', { sessionId })}>직접 작성할게요</Link>
           </div>
         </>
       )}
 
       {phase === 'confirm' && draft && (
         <>
-          <h2 className="text-xl font-bold text-gray-900 mb-1">요청 내용을 확인해 주세요</h2>
-          <p className="text-sm text-gray-500 mb-5">AI 초안입니다. 원하시면 수정한 뒤 기존 견적 요청으로 등록됩니다.</p>
+          <h2 className="text-xl font-bold text-slate-900 mb-1">요청 내용을 확인해 주세요</h2>
+          <p className="text-sm text-slate-500 mb-5">AI 초안입니다. 원하시면 수정한 뒤 기존 견적 요청으로 등록됩니다.</p>
 
           <div className="mb-5">
             <PriceEstimateCard price={price} loading={priceLoading} onSelectTrade={selectTrade} />
@@ -435,12 +448,12 @@ export default function AiInterview() {
           </select>
 
           {extraQuestions.length > 0 && (
-            <div className="mb-4 rounded-xl border border-gray-200 p-3">
-              <p className="text-sm font-semibold text-gray-800 mb-1">몇 가지만 더 알려주시면 범위가 좁혀져요</p>
-              <p className="text-xs text-gray-400 mb-3">답하지 않으셔도 견적 요청은 가능합니다.</p>
+            <div className="mb-4 rounded-xl border border-slate-200 p-3">
+              <p className="text-sm font-semibold text-slate-800 mb-1">몇 가지만 더 알려주시면 범위가 좁혀져요</p>
+              <p className="text-xs text-slate-400 mb-3">답하지 않으셔도 견적 요청은 가능합니다.</p>
               {extraQuestions.map((q) => (
                 <div key={q.id} className="mb-3 last:mb-0">
-                  <label className="block text-sm text-gray-700 mb-1">{q.label}</label>
+                  <label className="block text-sm text-slate-700 mb-1">{q.label}</label>
                   {q.options && q.options.length > 0 ? (
                     <select
                       value={extraAnswers[q.id] || ''}
@@ -486,8 +499,8 @@ export default function AiInterview() {
           )}
           {error && <p className="text-sm text-red-600 mb-2">{error}</p>}
           <div className="flex gap-2">
-            <Link href="/requests?mode=manual" className="flex-1 text-center border rounded-xl py-3 font-semibold text-gray-700">수정·직접 작성</Link>
-            <button type="button" disabled={loading} onClick={submitExistingOrder} className="flex-1 bg-yellow-400 hover:bg-yellow-300 text-gray-900 font-bold rounded-xl py-3 disabled:opacity-60">
+            <Link href="/requests?mode=manual" className="flex-1 text-center border rounded-xl py-3 font-semibold text-slate-700">수정·직접 작성</Link>
+            <button type="button" disabled={loading} onClick={submitExistingOrder} className="flex-1 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl py-3 disabled:opacity-60">
               {loading ? '등록 중...' : '이 내용으로 견적 요청하기'}
             </button>
           </div>
@@ -496,17 +509,17 @@ export default function AiInterview() {
 
       {phase === 'fallback' && (
         <div className="text-center py-6">
-          <p className="text-gray-800 font-semibold mb-2">AI 분석에 잠시 문제가 발생했어요. 직접 요청서를 작성할 수 있습니다.</p>
-          <Link href="/requests?mode=manual" onClick={() => track('ai_order_fallback_manual', { sessionId })} className="inline-block mt-3 bg-blue-600 text-white font-bold px-6 py-3 rounded-xl">직접 작성하기</Link>
+          <p className="text-slate-800 font-semibold mb-2">AI 분석에 잠시 문제가 발생했어요. 직접 요청서를 작성할 수 있습니다.</p>
+          <Link href="/requests?mode=manual" onClick={() => track('ai_order_fallback_manual', { sessionId })} className="inline-block mt-3 bg-brand-600 text-white font-bold px-6 py-3 rounded-xl">직접 작성하기</Link>
         </div>
       )}
 
       {phase === 'done' && (
         <div className="text-center py-6">
-          <p className="text-xl font-bold text-gray-900 mb-2">견적 요청이 접수되었습니다</p>
-          <p className="text-sm text-gray-500 mb-4">전화번호와 비밀번호로 내 견적에서 확인할 수 있습니다.</p>
-          <Link href={`/my-order?phone=${encodeURIComponent(phone.replace(/[-\s]/g, ''))}`} className="inline-block bg-blue-600 text-white font-bold px-6 py-3 rounded-xl">내 견적 보기</Link>
-          {submittedId && <p className="text-xs text-gray-400 mt-3">요청 번호 {submittedId.slice(0, 8)}</p>}
+          <p className="text-xl font-bold text-slate-900 mb-2">견적 요청이 접수되었습니다</p>
+          <p className="text-sm text-slate-500 mb-4">전화번호와 비밀번호로 내 견적에서 확인할 수 있습니다.</p>
+          <Link href={`/my-order?phone=${encodeURIComponent(phone.replace(/[-\s]/g, ''))}`} className="inline-block bg-brand-600 text-white font-bold px-6 py-3 rounded-xl">내 견적 보기</Link>
+          {submittedId && <p className="text-xs text-slate-400 mt-3">요청 번호 {submittedId.slice(0, 8)}</p>}
         </div>
       )}
 
@@ -536,7 +549,7 @@ function ShortAnswer({ disabled, onSubmit }: { disabled: boolean; onSubmit: (v: 
   return (
     <div className="mt-3 flex gap-2">
       <input value={v} onChange={(e) => setV(e.target.value)} className="flex-1 border rounded-xl px-3 py-2" placeholder="직접 입력" />
-      <button type="button" disabled={disabled || v.trim().length < 1} onClick={() => onSubmit(v.trim())} className="px-4 py-2 bg-blue-600 text-white rounded-xl font-semibold">보내기</button>
+      <button type="button" disabled={disabled || v.trim().length < 1} onClick={() => onSubmit(v.trim())} className="px-4 py-2 bg-brand-600 text-white rounded-xl font-semibold">보내기</button>
     </div>
   )
 }

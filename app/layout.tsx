@@ -39,6 +39,12 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <head>
+        {/* 한글 본문 글꼴: Pretendard (쓰는 글자만 내려받는 분할 버전) */}
+        <link
+          rel="stylesheet"
+          crossOrigin="anonymous"
+          href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+        />
         {/* AdSense 크롤러가 초기 HTML에서 바로 읽을 수 있도록 head에 직접 삽입 */}
         <script
           async

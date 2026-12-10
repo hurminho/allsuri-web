@@ -21,20 +21,20 @@ export default async function BusinessPage() {
   const total = await countPublicBusinesses()
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-slate-50">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 py-8 px-4">
+      <div className="bg-white border-b border-slate-200 py-8 px-4">
         <div className="max-w-5xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">전문 사업자 찾기</h1>
-            <p className="text-gray-500 text-sm mt-1">
+            <h1 className="text-2xl font-bold text-slate-900">전문 사업자 찾기</h1>
+            <p className="text-slate-500 text-sm mt-1">
               올수리에 등록된 전문 업체{' '}
-              <span className="font-semibold text-blue-600">{total.toLocaleString()}곳</span>
+              <span className="font-semibold text-brand-600">{total.toLocaleString()}곳</span>
             </p>
           </div>
           <Link
             href="/requests"
-            className="inline-block bg-blue-600 text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-blue-700 transition-colors whitespace-nowrap"
+            className="inline-block bg-brand-600 text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-brand-700 transition-colors whitespace-nowrap"
           >
             무료 견적 요청하기 →
           </Link>
@@ -45,12 +45,12 @@ export default async function BusinessPage() {
         <BusinessList initialCount={total} />
 
         {/* CTA */}
-        <div className="mt-12 bg-blue-600 rounded-2xl p-6 text-white text-center">
+        <div className="mt-12 bg-brand-600 rounded-2xl p-6 text-white text-center">
           <h3 className="font-bold text-lg mb-1">위 업체들에게 한 번에 견적 요청하기</h3>
-          <p className="text-blue-100 text-sm mb-4">로그인 없이 3분이면 완료됩니다</p>
+          <p className="text-brand-100 text-sm mb-4">로그인 없이 3분이면 완료됩니다</p>
           <Link
             href="/requests"
-            className="inline-block bg-white text-blue-600 font-semibold px-6 py-2.5 rounded-xl hover:bg-blue-50 transition-colors text-sm"
+            className="inline-block bg-white text-brand-600 font-semibold px-6 py-2.5 rounded-xl hover:bg-brand-50 transition-colors text-sm"
           >
             무료 견적 요청하기 →
           </Link>

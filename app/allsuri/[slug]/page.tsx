@@ -1,3 +1,4 @@
+import { Clock, Lock, MapPin } from 'lucide-react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import {
@@ -58,15 +59,15 @@ export default async function PersonalOrderLinkPage({ params }: Props) {
   const intro = link.introduction || contractor?.bio || null
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-slate-50">
       <div className="max-w-2xl mx-auto px-4 py-6">
 
         {/* ── 사업자 소개 ── */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-4">
-          <div className="h-20 bg-gradient-to-br from-blue-500 to-blue-700" />
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden mb-4">
+          <div className="h-20 bg-brand-800" />
           <div className="px-5 pb-5">
             <div className="relative -mt-10 mb-3">
-              <div className="w-20 h-20 rounded-2xl bg-white border-4 border-white shadow-md overflow-hidden flex items-center justify-center text-blue-600 font-bold text-3xl">
+              <div className="w-20 h-20 rounded-2xl bg-white border-4 border-white shadow-md overflow-hidden flex items-center justify-center text-brand-600 font-bold text-3xl">
                 {avatar ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={avatar} alt={displayName} className="w-full h-full object-cover" />
@@ -76,9 +77,9 @@ export default async function PersonalOrderLinkPage({ params }: Props) {
               </div>
             </div>
 
-            <h1 className="text-xl font-bold text-gray-900">{displayName}</h1>
+            <h1 className="text-xl font-bold text-slate-900">{displayName}</h1>
             {link.headline && (
-              <p className="text-sm text-gray-500 mt-1">{link.headline}</p>
+              <p className="text-sm text-slate-500 mt-1">{link.headline}</p>
             )}
 
             {link.verification_status === 'verified' && (
@@ -88,19 +89,19 @@ export default async function PersonalOrderLinkPage({ params }: Props) {
             )}
 
             {intro && (
-              <p className="mt-3 text-sm text-gray-600 leading-relaxed border-t border-gray-50 pt-3">
+              <p className="mt-3 text-sm text-slate-600 leading-relaxed border-t border-slate-50 pt-3">
                 {intro}
               </p>
             )}
 
             {specialties.length > 0 && (
               <div className="mt-4">
-                <p className="text-xs font-semibold text-gray-400 mb-1.5">전문 분야</p>
+                <p className="text-xs font-semibold text-slate-400 mb-1.5">전문 분야</p>
                 <div className="flex flex-wrap gap-1.5">
                   {specialties.map((s) => (
                     <span
                       key={s}
-                      className="bg-blue-50 text-blue-700 text-sm px-3 py-1 rounded-full font-medium border border-blue-100"
+                      className="bg-brand-50 text-brand-700 text-sm px-3 py-1 rounded-full font-medium border border-brand-100"
                     >
                       {s}
                     </span>
@@ -111,14 +112,14 @@ export default async function PersonalOrderLinkPage({ params }: Props) {
 
             {regions.length > 0 && (
               <div className="mt-3">
-                <p className="text-xs font-semibold text-gray-400 mb-1.5">서비스 지역</p>
+                <p className="text-xs font-semibold text-slate-400 mb-1.5">서비스 지역</p>
                 <div className="flex flex-wrap gap-1.5">
                   {regions.map((r) => (
                     <span
                       key={r}
-                      className="bg-gray-50 text-gray-600 text-xs px-2.5 py-1 rounded-full border border-gray-200"
+                      className="bg-slate-50 text-slate-600 text-xs px-2.5 py-1 rounded-full border border-slate-200"
                     >
-                      📍 {r}
+                      <MapPin className="inline w-3 h-3 mr-1 -mt-0.5" aria-hidden="true" />{r}
                     </span>
                   ))}
                 </div>
@@ -128,11 +129,11 @@ export default async function PersonalOrderLinkPage({ params }: Props) {
         </div>
 
         {/* ── 직접 배정 안내 ── */}
-        <div className="bg-blue-600 text-white rounded-2xl p-4 mb-4 flex items-start gap-3 shadow-sm">
-          <span className="text-xl leading-none mt-0.5">🔒</span>
+        <div className="bg-brand-600 text-white rounded-2xl p-4 mb-4 flex items-start gap-3 shadow-sm">
+          <Lock className="w-5 h-5 mt-0.5 shrink-0 text-slate-500" aria-hidden="true" />
           <div>
             <p className="font-bold">이 요청은 {displayName} 사장님에게만 전달됩니다</p>
-            <p className="text-blue-100 text-sm mt-1 leading-relaxed">
+            <p className="text-brand-100 text-sm mt-1 leading-relaxed">
               다른 업체에게 공개되거나 여러 곳에서 연락이 오지 않습니다.
               로그인이나 앱 설치 없이 바로 접수할 수 있어요.
             </p>
@@ -147,17 +148,17 @@ export default async function PersonalOrderLinkPage({ params }: Props) {
             categories={specialties}
           />
         ) : (
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center">
-            <div className="text-4xl mb-3">🕐</div>
-            <p className="font-bold text-gray-800">지금은 새로운 요청을 받고 있지 않습니다</p>
-            <p className="text-sm text-gray-500 mt-2 leading-relaxed">
+          <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 text-center">
+            <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><Clock className="w-7 h-7" aria-hidden="true" /></div>
+            <p className="font-bold text-slate-800">지금은 새로운 요청을 받고 있지 않습니다</p>
+            <p className="text-sm text-slate-500 mt-2 leading-relaxed">
               {displayName} 사장님이 접수를 잠시 멈춰두었습니다.
               <br />
               급한 공사라면 올수리에서 다른 업체 견적을 받아보실 수 있습니다.
             </p>
             <a
               href="/requests"
-              className="inline-block mt-5 bg-gray-100 text-gray-700 font-semibold px-6 py-3 rounded-xl hover:bg-gray-200 transition-colors text-sm"
+              className="inline-block mt-5 bg-slate-100 text-slate-700 font-semibold px-6 py-3 rounded-xl hover:bg-slate-200 transition-colors text-sm"
             >
               다른 업체 견적 비교하기
             </a>

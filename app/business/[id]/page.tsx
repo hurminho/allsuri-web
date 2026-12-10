@@ -1,3 +1,4 @@
+import { MapPin, MessageSquare, Wrench } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { supabaseAdmin } from '@/lib/supabase-server'
@@ -46,7 +47,7 @@ function StarRow({ rating, size = 'md' }: { rating: number; size?: 'sm' | 'md' |
   return (
     <span className={`${sizeClass} leading-none`}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <span key={i} className={i <= Math.round(rating) ? 'text-yellow-400' : 'text-gray-200'}>★</span>
+        <span key={i} className={i <= Math.round(rating) ? 'text-amber-500' : 'text-slate-200'}>★</span>
       ))}
     </span>
   )
@@ -56,15 +57,15 @@ function RatingBar({ value, max, count }: { value: number; max: number; count: n
   const pct = max > 0 ? (count / max) * 100 : 0
   return (
     <div className="flex items-center gap-2 text-sm">
-      <span className="w-3 text-gray-500 text-right">{value}</span>
-      <span className="text-yellow-400 text-xs">★</span>
-      <div className="flex-1 bg-gray-100 rounded-full h-2 overflow-hidden">
+      <span className="w-3 text-slate-500 text-right">{value}</span>
+      <span className="text-amber-500 text-xs">★</span>
+      <div className="flex-1 bg-slate-100 rounded-full h-2 overflow-hidden">
         <div
-          className="h-full bg-yellow-400 rounded-full transition-all"
+          className="h-full bg-amber-500 rounded-full transition-all"
           style={{ width: `${pct}%` }}
         />
       </div>
-      <span className="w-6 text-gray-400 text-xs text-right">{count}</span>
+      <span className="w-6 text-slate-400 text-xs text-right">{count}</span>
     </div>
   )
 }
@@ -99,11 +100,11 @@ export default async function BusinessProfilePage({ params }: Props) {
   const showPersonName = b.name && b.name !== displayName
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-slate-50">
       <div className="max-w-3xl mx-auto px-4 py-8">
 
         {/* Back */}
-        <Link href="/business" className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-blue-600 mb-5 transition-colors">
+        <Link href="/business" className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-brand-600 mb-5 transition-colors">
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
@@ -111,14 +112,14 @@ export default async function BusinessProfilePage({ params }: Props) {
         </Link>
 
         {/* ── Profile Hero ── */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-5">
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden mb-5">
           {/* 상단 컬러 배너 */}
-          <div className="h-24 bg-gradient-to-br from-blue-500 to-blue-700" />
+          <div className="h-24 bg-brand-800" />
 
           <div className="px-6 pb-6">
             {/* 아바타 */}
             <div className="relative -mt-12 mb-4">
-              <div className="w-20 h-20 rounded-2xl bg-white border-4 border-white shadow-md overflow-hidden flex items-center justify-center text-blue-600 font-bold text-3xl">
+              <div className="w-20 h-20 rounded-2xl bg-white border-4 border-white shadow-md overflow-hidden flex items-center justify-center text-brand-600 font-bold text-3xl">
                 {b.avatar_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={b.avatar_url} alt={displayName} className="w-full h-full object-cover" />
@@ -131,18 +132,18 @@ export default async function BusinessProfilePage({ params }: Props) {
             {/* 업체명 + 평점 */}
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h1 className="text-xl font-bold text-gray-900">{displayName}</h1>
+                <h1 className="text-xl font-bold text-slate-900">{displayName}</h1>
                 {showPersonName && (
-                  <p className="text-sm text-gray-500 mt-0.5">사장님 성함: {b.name}</p>
+                  <p className="text-sm text-slate-500 mt-0.5">사장님 성함: {b.name}</p>
                 )}
                 {b.address && (
-                  <p className="text-sm text-gray-400 mt-0.5">📍 {b.address}</p>
+                  <p className="text-sm text-slate-400 mt-0.5"><MapPin className="inline w-3.5 h-3.5 mr-1 -mt-0.5" aria-hidden="true" />{b.address}</p>
                 )}
                 {avgRating !== null && (
                   <div className="flex items-center gap-2 mt-1.5">
                     <StarRow rating={avgRating} size="sm" />
-                    <span className="text-sm font-bold text-gray-700">{avgRating.toFixed(1)}</span>
-                    <span className="text-xs text-gray-400">리뷰 {totalReviews}개</span>
+                    <span className="text-sm font-bold text-slate-700">{avgRating.toFixed(1)}</span>
+                    <span className="text-xs text-slate-400">리뷰 {totalReviews}개</span>
                   </div>
                 )}
               </div>
@@ -151,20 +152,20 @@ export default async function BusinessProfilePage({ params }: Props) {
               <div className="flex gap-3">
                 {(b.jobs_accepted_count ?? 0) > 0 && (
                   <div className="text-center">
-                    <div className="text-lg font-bold text-blue-600">{b.jobs_accepted_count}</div>
-                    <div className="text-xs text-gray-400">완료</div>
+                    <div className="text-lg font-bold text-brand-600">{b.jobs_accepted_count}</div>
+                    <div className="text-xs text-slate-400">완료</div>
                   </div>
                 )}
                 {(b.estimates_created_count ?? 0) > 0 && (
                   <div className="text-center">
-                    <div className="text-lg font-bold text-blue-600">{b.estimates_created_count}</div>
-                    <div className="text-xs text-gray-400">견적</div>
+                    <div className="text-lg font-bold text-brand-600">{b.estimates_created_count}</div>
+                    <div className="text-xs text-slate-400">견적</div>
                   </div>
                 )}
                 {totalReviews > 0 && (
                   <div className="text-center">
-                    <div className="text-lg font-bold text-blue-600">{totalReviews}</div>
-                    <div className="text-xs text-gray-400">후기</div>
+                    <div className="text-lg font-bold text-brand-600">{totalReviews}</div>
+                    <div className="text-xs text-slate-400">후기</div>
                   </div>
                 )}
               </div>
@@ -172,7 +173,7 @@ export default async function BusinessProfilePage({ params }: Props) {
 
             {/* 소개글 / 상세 설명 */}
             {(b.bio || b.description) && (
-              <p className="mt-4 text-sm text-gray-600 leading-relaxed border-t border-gray-50 pt-4">
+              <p className="mt-4 text-sm text-slate-600 leading-relaxed border-t border-slate-50 pt-4">
                 {b.bio || b.description}
               </p>
             )}
@@ -181,13 +182,13 @@ export default async function BusinessProfilePage({ params }: Props) {
             {(b.category || b.region) && (
               <div className="mt-4 flex flex-wrap gap-2">
                 {b.category && (
-                  <span className="inline-flex items-center gap-1 bg-blue-50 text-blue-700 text-sm px-3 py-1.5 rounded-full border border-blue-100 font-medium">
-                    🔧 {b.category}
+                  <span className="inline-flex items-center gap-1 bg-brand-50 text-brand-700 text-sm px-3 py-1.5 rounded-full border border-brand-100 font-medium">
+                    <Wrench className="inline w-3.5 h-3.5 mr-1 -mt-0.5" aria-hidden="true" />{b.category}
                   </span>
                 )}
                 {b.region && (
-                  <span className="inline-flex items-center gap-1 bg-gray-50 text-gray-700 text-sm px-3 py-1.5 rounded-full border border-gray-200 font-medium">
-                    📍 {b.region}
+                  <span className="inline-flex items-center gap-1 bg-slate-50 text-slate-700 text-sm px-3 py-1.5 rounded-full border border-slate-200 font-medium">
+                    <MapPin className="inline w-3.5 h-3.5 mr-1 -mt-0.5" aria-hidden="true" />{b.region}
                   </span>
                 )}
               </div>
@@ -196,10 +197,10 @@ export default async function BusinessProfilePage({ params }: Props) {
             {/* 전문 분야 */}
             {b.specialties && b.specialties.length > 0 && (
               <div className="mt-4">
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">전문 분야</p>
+                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">전문 분야</p>
                 <div className="flex flex-wrap gap-1.5">
                   {b.specialties.map((s: string) => (
-                    <span key={s} className="bg-blue-50 text-blue-700 text-sm px-3 py-1 rounded-full font-medium border border-blue-100">
+                    <span key={s} className="bg-brand-50 text-brand-700 text-sm px-3 py-1 rounded-full font-medium border border-brand-100">
                       {s}
                     </span>
                   ))}
@@ -210,11 +211,11 @@ export default async function BusinessProfilePage({ params }: Props) {
             {/* 서비스 지역 */}
             {b.serviceareas && b.serviceareas.length > 0 && (
               <div className="mt-4">
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">서비스 지역</p>
+                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">서비스 지역</p>
                 <div className="flex flex-wrap gap-1.5">
                   {b.serviceareas.map((area: string) => (
-                    <span key={area} className="bg-gray-50 text-gray-600 text-xs px-2.5 py-1 rounded-full border border-gray-200">
-                      📍 {area}
+                    <span key={area} className="bg-slate-50 text-slate-600 text-xs px-2.5 py-1 rounded-full border border-slate-200">
+                      <MapPin className="inline w-3.5 h-3.5 mr-1 -mt-0.5" aria-hidden="true" />{area}
                     </span>
                   ))}
                 </div>
@@ -222,7 +223,7 @@ export default async function BusinessProfilePage({ params }: Props) {
             )}
 
             {/* 연락처 (가입일) */}
-            <div className="mt-4 pt-4 border-t border-gray-50 flex flex-wrap gap-4 text-xs text-gray-400">
+            <div className="mt-4 pt-4 border-t border-slate-50 flex flex-wrap gap-4 text-xs text-slate-400">
               {b.createdat && (
                 <span>가입일: {new Date(b.createdat).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long' })}</span>
               )}
@@ -231,41 +232,41 @@ export default async function BusinessProfilePage({ params }: Props) {
         </div>
 
         {/* ── CTA ── */}
-        <div className="bg-gradient-to-r from-blue-600 to-blue-700 rounded-2xl p-5 text-white mb-5 flex flex-col md:flex-row items-center justify-between gap-4 shadow-sm">
+        <div className="bg-brand-800 rounded-2xl p-5 text-white mb-5 flex flex-col md:flex-row items-center justify-between gap-4 shadow-sm">
           <div>
             <p className="font-bold text-lg leading-tight">이 업체에 견적 요청하기</p>
-            <p className="text-blue-100 text-sm mt-0.5">무료 · 로그인 불필요 · 3분이면 완료</p>
+            <p className="text-brand-100 text-sm mt-0.5">무료 · 로그인 불필요 · 3분이면 완료</p>
           </div>
           <Link
             href="/requests"
-            className="shrink-0 bg-white text-blue-600 font-bold px-6 py-2.5 rounded-xl hover:bg-blue-50 transition-colors text-sm shadow"
+            className="shrink-0 bg-white text-brand-600 font-bold px-6 py-2.5 rounded-xl hover:bg-brand-50 transition-colors text-sm shadow"
           >
             무료 견적 받기 →
           </Link>
         </div>
 
         {/* ── Reviews ── */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-          <div className="px-6 pt-6 pb-5 border-b border-gray-50">
-            <h2 className="text-lg font-bold text-gray-900">고객 후기</h2>
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+          <div className="px-6 pt-6 pb-5 border-b border-slate-50">
+            <h2 className="text-lg font-bold text-slate-900">고객 후기</h2>
           </div>
 
           {totalReviews === 0 ? (
             <div className="py-14 text-center">
-              <div className="text-4xl mb-3">💬</div>
-              <p className="text-gray-500 font-medium">아직 후기가 없습니다</p>
-              <p className="text-gray-400 text-sm mt-1">첫 번째 후기를 남겨보세요</p>
+              <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><MessageSquare className="w-7 h-7" aria-hidden="true" /></div>
+              <p className="text-slate-500 font-medium">아직 후기가 없습니다</p>
+              <p className="text-slate-400 text-sm mt-1">첫 번째 후기를 남겨보세요</p>
             </div>
           ) : (
             <>
               {/* 평점 요약 */}
-              <div className="px-6 py-5 bg-gray-50 border-b border-gray-100 grid md:grid-cols-2 gap-6 items-center">
+              <div className="px-6 py-5 bg-slate-50 border-b border-slate-100 grid md:grid-cols-2 gap-6 items-center">
                 {/* 왼쪽: 평균 */}
                 <div className="flex items-center gap-4">
                   <div className="text-center">
-                    <div className="text-5xl font-black text-gray-900">{avgRating!.toFixed(1)}</div>
+                    <div className="text-5xl font-black text-slate-900">{avgRating!.toFixed(1)}</div>
                     <StarRow rating={avgRating!} size="lg" />
-                    <p className="text-xs text-gray-400 mt-1">{totalReviews}개 리뷰</p>
+                    <p className="text-xs text-slate-400 mt-1">{totalReviews}개 리뷰</p>
                   </div>
                   {/* 오른쪽: 분포 */}
                   <div className="flex-1 space-y-1.5">
@@ -276,37 +277,37 @@ export default async function BusinessProfilePage({ params }: Props) {
                 </div>
 
                 {/* 오른쪽: 한 줄 요약 */}
-                <div className="hidden md:block text-sm text-gray-500 leading-relaxed">
-                  {avgRating! >= 4.5 && <p className="text-blue-600 font-semibold">⭐ 고객들이 매우 만족하는 업체입니다</p>}
-                  {avgRating! >= 4.0 && avgRating! < 4.5 && <p className="text-green-600 font-semibold">✅ 고객 만족도가 높은 업체입니다</p>}
-                  {avgRating! < 4.0 && <p className="text-gray-500 font-semibold">💬 고객들의 다양한 후기가 있습니다</p>}
-                  <p className="mt-2 text-gray-400">전문 분야: {(b.specialties || []).slice(0, 3).join(', ') || '-'}</p>
+                <div className="hidden md:block text-sm text-slate-500 leading-relaxed">
+                  {avgRating! >= 4.5 && <p className="text-brand-600 font-semibold">고객들이 매우 만족하는 업체입니다</p>}
+                  {avgRating! >= 4.0 && avgRating! < 4.5 && <p className="text-green-600 font-semibold">고객 만족도가 높은 업체입니다</p>}
+                  {avgRating! < 4.0 && <p className="text-slate-500 font-semibold">고객들의 다양한 후기가 있습니다</p>}
+                  <p className="mt-2 text-slate-400">전문 분야: {(b.specialties || []).slice(0, 3).join(', ') || '-'}</p>
                 </div>
               </div>
 
               {/* 후기 목록 */}
-              <div className="divide-y divide-gray-50">
+              <div className="divide-y divide-slate-50">
                 {reviews.map((r) => (
-                  <div key={r.id} className="px-6 py-5 hover:bg-gray-50 transition-colors">
+                  <div key={r.id} className="px-6 py-5 hover:bg-slate-50 transition-colors">
                     <div className="flex items-start justify-between gap-3">
                       {/* 작성자 */}
                       <div className="flex items-center gap-2.5">
-                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center text-blue-600 font-bold text-sm flex-shrink-0">
+                        <div className="w-9 h-9 rounded-full bg-brand-50 flex items-center justify-center text-brand-600 font-bold text-sm flex-shrink-0">
                           {(r.reviewer_name || '익')[0]}
                         </div>
                         <div>
-                          <p className="font-semibold text-gray-800 text-sm">{r.reviewer_name || '익명'}</p>
-                          <p className="text-xs text-gray-400">{timeAgo(r.created_at)}</p>
+                          <p className="font-semibold text-slate-800 text-sm">{r.reviewer_name || '익명'}</p>
+                          <p className="text-xs text-slate-400">{timeAgo(r.created_at)}</p>
                         </div>
                       </div>
                       {/* 별점 */}
                       <div className="flex items-center gap-1 shrink-0">
                         <StarRow rating={r.rating} size="sm" />
-                        <span className="text-sm font-semibold text-gray-600 ml-1">{r.rating}.0</span>
+                        <span className="text-sm font-semibold text-slate-600 ml-1">{r.rating}.0</span>
                       </div>
                     </div>
                     {r.content && (
-                      <p className="mt-3 text-sm text-gray-600 leading-relaxed pl-11">{r.content}</p>
+                      <p className="mt-3 text-sm text-slate-600 leading-relaxed pl-11">{r.content}</p>
                     )}
                   </div>
                 ))}
